@@ -6,6 +6,7 @@ import PropTypes from 'prop-types';
 
 import { FormFieldRenderer } from '../../field-renderer';
 import { FIELDS } from '../data/constants';
+import { validateBirthDate } from '../data/utils';
 import messages from '../messages';
 import { CountryField, HonorCode, TermsOfService } from '../RegistrationFields';
 
@@ -100,6 +101,8 @@ const ConfigurableRegistrationForm = (props) => {
       error = fieldDescriptions[name].error_message;
     } else if (name === 'confirm_email' && value !== email) {
       error = formatMessage(messages['email.do.not.match']);
+    } else if (name === 'birth_date') {
+      error = validateBirthDate(value, !!fieldDescriptions[name]?.required);
     }
     setFieldErrors(prevErrors => ({ ...prevErrors, [name]: error }));
   };

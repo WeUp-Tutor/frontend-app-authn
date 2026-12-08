@@ -92,24 +92,28 @@ const FormFieldRenderer = (props) => {
         username: 'username',
       };
       
+      // Show the validation error passed by the form (e.g. bad date format),
+      // otherwise fall back to the "empty field" message.
+      const textError = errorMessage || (hasError ? fieldData.error_messages : '');
+
       formField = (
-        <Form.Group controlId={fieldData.name} isInvalid={!!(isRequired && hasError)}>
+        <Form.Group controlId={fieldData.name} isInvalid={!!(isRequired && textError)}>
           <Form.Control
             className={className}
             name={fieldData.name}
             value={value}
             required={fieldData.required}
-            isInvalid={fieldData.required && hasError}
-            aria-invalid={isRequired && hasError}
+            isInvalid={!!(isRequired && textError)}
+            aria-invalid={!!(isRequired && textError)}
             autoComplete={autoCompleteMap[fieldData.name] || 'off'}
             onChange={(e) => onChangeHandler(e)}
             floatingLabel={fieldData.label}
             onBlur={handleOnBlur}
             onFocus={handleFocus}
           />
-          {isRequired && hasError && (
+          {isRequired && textError && (
             <Form.Control.Feedback id={`${fieldData.name}-error`} type="invalid" className="form-text-size" hasIcon={false}>
-              {fieldData.error_messages}
+              {textError}
             </Form.Control.Feedback>
           )}
 

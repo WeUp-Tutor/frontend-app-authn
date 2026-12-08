@@ -20,6 +20,38 @@ export const validatePasswordField = (value, formatMessage) => {
   return fieldError;
 };
 
+export const BIRTH_DATE_EMPTY_ERROR = 'Veuillez indiquer votre date de naissance.';
+export const BIRTH_DATE_FORMAT_ERROR = 'Veuillez saisir une date de naissance valide au format JJ/MM/AAAA.';
+
+/**
+ * It validates a birth date typed as JJ/MM/AAAA (e.g. 14/03/1990).
+ * The date must exist in the calendar, be in the past and not before 1900.
+ * @param value
+ * @param isRequired
+ * @returns {string} error message, empty if valid
+ */
+export const validateBirthDate = (value, isRequired = false) => {
+  const trimmed = typeof value === 'string' ? value.trim() : '';
+  if (!trimmed) {
+    return isRequired ? BIRTH_DATE_EMPTY_ERROR : '';
+  }
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(trimmed);
+  if (!match) {
+    return BIRTH_DATE_FORMAT_ERROR;
+  }
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  const year = Number(match[3]);
+  const date = new Date(year, month - 1, day);
+  const isRealDate = date.getFullYear() === year
+    && date.getMonth() === month - 1
+    && date.getDate() === day;
+  if (!isRealDate || date >= new Date() || year < 1900) {
+    return BIRTH_DATE_FORMAT_ERROR;
+  }
+  return '';
+};
+
 /**
  * It accepts complete registration data as payload and checks if the form is valid.
  * @param payload
@@ -66,14 +98,6 @@ export const isFormValid = (
       if (fieldErrors.email) { isValid = false; }
       break;
     }
-    case 'birth_date': {
-      const birthDate = payload.birth_date;
-      if (payload.password && birthDate === payload.password) {
-        fieldErrors.birth_date = 'Valeur invalide pour la date de naissance.';
-        isValid = false;
-      }
-      break;
-    }    
     case 'username':
       if (!fieldErrors.username) {
         fieldErrors.username = validateUsername(payload.username, formatMessage);
@@ -105,6 +129,12 @@ export const isFormValid = (
       fieldErrors[key] = formatMessage(messages['empty.country.field.error']);
     } else if (!configurableFormFields[key] && fieldDescriptions[key].exposed === 'required' ) {
       fieldErrors[key] = fieldDescriptions[key].exposed;
+    } else if (key === 'birth_date') {
+      const birthDateError = validateBirthDate(
+        configurableFormFields?.birth_date,
+        !!fieldDescriptions[key].required,
+      );
+      if (birthDateError) { fieldErrors[key] = birthDateError; }
     }
     if (fieldErrors[key]) { isValid = false; }
   });
