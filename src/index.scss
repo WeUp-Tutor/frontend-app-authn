@@ -6,7 +6,9 @@
   position: relative;
   background: #fff;
   min-height: 100vh;
-  overflow: visible;
+  // Clip the card's glow layer (see .content::before) so it never adds scrollbars.
+  overflow: hidden;
+  overflow: clip;
   padding: 50px;
   align-items: center;
 }
@@ -22,11 +24,48 @@
 .content {
   border-radius: 50px 0;
   z-index: 1;
-  background: #fff;
+  isolation: isolate;
+  background: transparent;
   padding: 50px;
   min-height: 400px;
   position: relative;
   overflow: visible;
-  box-shadow : -230px 230px 260px #7c1a00b3 , 230px -230px 260px #7c1a00b3 !important;
-}
+  box-shadow: none !important;
 
+  // Brand glow behind the card. It used to be two box-shadows with a 260px blur,
+  // which Chrome rasterises at low resolution (blocky / pixelated background).
+  // Radial gradients render smoothly at any size. Each one is centred 230px off the
+  // card centre, like the old shadows, and reaches 260px past the card's edges.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -600px;
+    z-index: -2;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        calc(50% - 340px) calc(50% - 340px) at calc(50% - 230px) calc(50% + 230px),
+        rgba(124, 26, 0, 0.7) 0%,
+        rgba(124, 26, 0, 0.55) 35%,
+        rgba(124, 26, 0, 0.2) 70%,
+        rgba(124, 26, 0, 0) 100%
+      ),
+      radial-gradient(
+        calc(50% - 340px) calc(50% - 340px) at calc(50% + 230px) calc(50% - 230px),
+        rgba(124, 26, 0, 0.7) 0%,
+        rgba(124, 26, 0, 0.55) 35%,
+        rgba(124, 26, 0, 0.2) 70%,
+        rgba(124, 26, 0, 0) 100%
+      );
+  }
+
+  // White card surface, painted above the glow and below the form.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: #fff;
+  }
+}
